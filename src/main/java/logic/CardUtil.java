@@ -1,5 +1,6 @@
 package logic;
 
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Scanner;
@@ -10,13 +11,28 @@ public class CardUtil {
 	public static boolean isExistsInList(UnitCard card, ArrayList<UnitCard> list) {
 		
 		//TODO: Fill Code
+		if(card == null || list == null){
+			return false;
+		}
+		for(UnitCard c : list){
+			if(c.equals(card)){
+				return true;
+			}
+		}
 		return false;
-
 	}
 	
 	public static boolean isExistsInList(UnitDeck deck, ArrayList<UnitDeck> list) {
 		
 		//TODO: Fill Code
+		if(deck == null || list == null){
+			return true;
+		}
+		for(UnitDeck c : list){
+			if(c.equals(deck)){
+				return true;
+			}
+		}
 		return false;
 
 	}
@@ -24,13 +40,24 @@ public class CardUtil {
 	public static boolean cardExistsInDeckList(ArrayList<UnitDeck> deckList, UnitCard cardToTest) {
 		
 		//TODO: Fill Code
+		if(deckList == null || cardToTest == null){
+			return false;
+		}
+		for(UnitDeck cc : deckList){
+			if(cc.existsInDeck(cardToTest)){
+				return true;
+			}
+		}
 		return false;
 	}
 	
 	public static ArrayList<UnitCard> getCardsFromFile(String filename){
 		
 		ArrayList<UnitCard> cardsFromFile = new ArrayList<UnitCard>();
-		InputStream inputStream = CardUtil.class.getClassLoader().getResourceAsStream(filename);
+		InputStream inputStream = CardUtil.class
+				.getClassLoader()
+				.getResourceAsStream(filename);
+
           	if (inputStream == null) {
                 	System.out.println("Cannot find file!");
                 	return null;
@@ -40,9 +67,38 @@ public class CardUtil {
 
 
 		//TODO: Fill Code below
-		
-		return null;
-	}
+		try {
+			while (myReader.hasNext()){
+
+				String line = myReader.nextLine();
+				String[] data = line.split(",");
+
+				if(data.length != 5){
+					throw new RuntimeException();
+				}
+
+				String name = data[0];
+				int bloodCost  = Integer.parseInt(data[1]);
+				int power = Integer.parseInt(data[2]);
+				int health = Integer.parseInt(data[3]);
+				String flavorText = data[4];
+
+				UnitCard card = new UnitCard(
+						name,
+						bloodCost,
+						power,
+						health,
+						flavorText
+				);
+				cardsFromFile.add(card);
+			}
+	} catch (Exception e) {
+			System.out.println("File contains string with incorrect format!");
+			myReader.close();
+			return null;
+		}
+		myReader.close();
+		return cardsFromFile;}
 
 	public static void printCardList(ArrayList<UnitCard> cardList, boolean verbose) {
 		
